@@ -8,17 +8,16 @@
 | --- | --- |
 | 插件 bundle | 已完成，工具 `apk_signature_killer_info` / `apk_signature_killer_source` 已注册 |
 | 本地 git 仓库 | `D:\YANG\Desktop\APK\RainbowKing\dsh-apk-signature-killer`，分支 main，工作区干净 |
-| GitHub 凭据 | 本机当前没有 `gh`、`GITHUB_TOKEN`，git credential 为空，直接 push 会被要求输入用户名与密码 |
+| GitHub 仓库 | 已创建并推送：https://github.com/yangmeituqi2004/dsh-apk-signature-killer （public） |
+| GitHub 凭据 | 已通过 Git Credential Manager 保存 x-access-token（public_repo）；git push 无需额外配置 |
+| Topics | 已设置 `dsh-plugin`、`dsh`、`deepseek-harness`、`apk`、`signature-verification`、`reverse-engineering` |
 | npm 登录 | 当前 `npm whoami` 返回 ENEEDAUTH，publish 前需先执行 `npm login` |
 
-需要你提供以下任一种凭据才能完成远端动作：
+本仓库已公开且包含完整插件文件；下面的步骤 1 只用于换账号/换设备时复现。后续远端动作可直接使用已配置的 Git 凭据。
 
-- `gh auth login`（推荐，交互式登录 GitHub CLI），或
-- 一个具有 `repo` 权限的 GitHub Personal Access Token，写入环境变量 `GITHUB_TOKEN`。
+## 步骤 1：创建并推送公开仓库（已完成，供复现）
 
-拿到凭据后，本文件里的命令可直接复制执行。
-
-## 步骤 1：创建并推送公开仓库
+仓库已创建在 `yangmeituqi2004/dsh-apk-signature-killer`，main 分支已推送，topic 已设置。若需要在另一台机器复现：
 
 ```bash
 cd /d/YANG/Desktop/APK/RainbowKing/dsh-apk-signature-killer
@@ -27,16 +26,9 @@ git branch -M main
 git push -u origin main
 ```
 
-若仓库还不存在，用 GitHub CLI 一次性创建并推送：
+GitHub 上已通过 API 设置 topics：`dsh-plugin`、`dsh`、`deepseek-harness`、`apk`、`signature-verification`、`reverse-engineering`。
 
-```bash
-gh auth login
-gh repo create dsh-apk-signature-killer --public --source=. --remote=origin --push
-```
-
-推送后到仓库页面 **Settings → General → Topics** 添加 topic：`dsh-plugin`。这是官方目录的硬性要求。
-
-仓库必须**创建满 1 天**才能提交收录 PR；刚建好先放着，第二天再提交第 3 步的 PR。
+仓库创建于 2026-12-06；官方目录要求仓库创建满 1 天，第二天再提交第 3 步的 PR。
 
 ## 步骤 2：确认图标 URL 可用
 

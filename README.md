@@ -91,15 +91,10 @@ dsh-apk-signature-killer/
 
 ## 发布到 GitHub
 
-本仓库已按公开仓库布局整理。创建远程并推送：
+本仓库已公开在 https://github.com/yangmeituqi2004/dsh-apk-signature-killer ，main 分支已推送，topic 已设置。克隆安装：
 
 ```bash
-# 需要 GitHub token 或已配置凭据
-gh repo create dsh-apk-signature-killer --public --source=. --remote=origin --push
-# 或
-git remote add origin https://github.com/yangmeituqi2004/dsh-apk-signature-killer.git
-git branch -M main
-git push -u origin main
+git clone https://github.com/yangmeituqi2004/dsh-apk-signature-killer.git
 ```
 
 详细命令与 API 方式见 [docs/INSTALL.md](docs/INSTALL.md) 的“发布”一节。
