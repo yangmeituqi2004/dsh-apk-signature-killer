@@ -50,7 +50,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/yangmeituqi2004/dsh-apk-signature-killer.git",
-            "commit": "0000000000000000000000000000000000000000"
+            "commit": "684df7ab4282e3cbad66048f86e1aae243cc4563"
           },
           "engines": {}
         }
