@@ -4,7 +4,7 @@
 
 安装后，只要对 Agent 说“用 `apk_signature_killer_info` 解决这个 APK 的签名校验问题”，Skill 会自动进入上下文，Agent 会按 `info → analyze → patch → verify` 的强制流程处理真实 APK，而不是只返回一段原理介绍。
 
-- 上游项目：`https://github.com/L-JINBIN/ApkSignatureKillerEx`（commit `3e6a8dc`）
+- 上游项目：`https://github.com/L-JINBIN/ApkSignatureKillerEx`
 - 插件 id：`dsh-apk-signature-killer`
 - Skill 名：`apk-signature-killer`
 - 许可：MIT（见 [LICENSE](LICENSE)）；上游源码版权归原作者，引用仅用于技术研究与教学复现。
