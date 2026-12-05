@@ -114,7 +114,7 @@ dsh-apk-signature-killer/
 │   ├── SOURCE.md             # 上游源码与模块关系说明
 │   ├── INSTALL.md            # 安装说明
 │   ├── USAGE.md              # 工具与工作流使用说明
-│   └── ROADMAP.md            # 项目看板/路线图说明
+│   └── ROADMAP.md            # 后续路线图
 ├── sources/README.MD         # 上游 README 原文
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -130,27 +130,12 @@ dsh-apk-signature-killer/
 - **Skill 与工具共用**：Skill 负责“何时做、按什么顺序做”，工具负责“实际读写 APK”；两者都在同一个 bundle 内，无外部网络依赖。
 - **TDD 证据**：`node --test tests/workflow.test.mjs` 3 项通过；`node tests/acceptance.mjs <apk>` 对真实 `analysis/base.apk` 完成 info→analyze→patch→verify，输出静态验证通过。
 
-## 关于原始 GitHub 项目板
+## 克隆本项目
 
-用户给出的 `https://github.com/users/yangmeituqi2004/projects/1` 当前返回 404，公开 profile 的项目页显示 0 个公开项目，因此看板卡片内容未能从公开页面取得。本仓库按“把看板内容改写成插件文件”的目标，把插件的功能、机制、源码来源、安装与使用整理为这里的 README 与 `docs/ROADMAP.md`。若看板卡片原文另有条目，可继续并入 [docs/ROADMAP.md](docs/ROADMAP.md)。
-
-## 发布到 GitHub
-
-本仓库已公开在 https://github.com/yangmeituqi2004/dsh-apk-signature-killer ，main 分支已推送，topic 已设置。克隆安装：
+本仓库公开在 https://github.com/yangmeituqi2004/dsh-apk-signature-killer ，克隆安装：
 
 ```bash
 git clone https://github.com/yangmeituqi2004/dsh-apk-signature-killer.git
 ```
 
-详细命令与 API 方式见 [docs/INSTALL.md](docs/INSTALL.md) 的“发布”一节。
-
-### 上架 DSH 插件广场
-
-仓库内 `publishing/` 已备齐上架材料：
-
-- [publishing/PUBLISH.md](publishing/PUBLISH.md)：从推送仓库到官方目录投稿、自建索引的完整手册。
-- [publishing/awesome-dsh-plugin/yangmeituqi2004__dsh-apk-signature-killer.yml](publishing/awesome-dsh-plugin/yangmeituqi2004__dsh-apk-signature-killer.yml)：官方目录投稿条目。
-- [publishing/market-index/index.json](publishing/market-index/index.json)：自建索引，添加给 DSH 即可立刻搜索安装，无需等待官方审阅。
-- `assets/icon-180.png`：投稿用位图图标。
-
-推送仓库后，把投稿 yml 复制到 awesome-dsh-plugin 的 `data/plugins/` 开 PR；或先把自建索引 URL 加进 DSH 的索引源立即使用。
+克隆后在 DSH 插件管理器里安装该目录，步骤见 [docs/INSTALL.md](docs/INSTALL.md)。

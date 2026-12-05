@@ -10,7 +10,7 @@
 - `apk_signature_killer_info` 增加可选 `apkPath` 参数与强制工作流说明；5 个工具全部注册并验证。
 - 新增零依赖 `apk-utils.mjs`：最小 ZIP 读写（store/deflate）、CRC32、SHA-256、签名材料与包名识别，解决真实 APK 的 deflate(method 8) 条目。
 - 新增 `tests/workflow.test.mjs`（3 项 TDD 单测）与 `tests/acceptance.mjs`（真实 APK 端到端验收）；对 `analysis/base.apk` 完成 info→analyze→patch→verify 全流程并通过。
-- 更新 README、docs/USAGE.md、market index 与官方目录投稿描述，反映 Skill 工作流与 5 工具。
+- 更新 README 与 docs/USAGE.md 描述，反映 Skill 工作流与 5 工具。
 
 ## 1.0.0
 
@@ -24,7 +24,4 @@
 
 ## Unreleased
 
-- 新增 `publishing/PUBLISH.md`：公开仓库、官方目录投稿、自建索引与安装体验的完整发布手册。
-- 新增 `publishing/awesome-dsh-plugin/yangmeituqi2004__dsh-apk-signature-killer.yml`：官方插件目录投稿条目。
-- 新增 `publishing/market-index/index.json`：自建 DSH 插件市场索引，提交前把 commit 占位改成真实 SHA。
-- 新增 `assets/icon-180.png`：投稿用 180x180 PNG 图标，由 `publishing/tools/make_icon.py` 生成。
+- 精简文档：README/INSTALL/ROADMAP 只保留插件能力与本地安装说明，仓库获取一节统一为"克隆本项目"。

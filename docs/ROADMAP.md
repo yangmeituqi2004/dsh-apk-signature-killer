@@ -1,33 +1,12 @@
-# 项目看板与路线图
+# 路线图
 
-用户给出的原项目板地址：
-
-```text
-https://github.com/users/yangmeituqi2004/projects/1
-```
-
-检查记录（2026-12-06）：
-
-- 该 URL 返回 404；`/views/1` 同样 404。
-- 用户公开项目页 `https://github.com/yangmeituqi2004?tab=projects` 显示 `0 open and 0 closed projects found`，即没有公开项目板。
-- 因此卡片原文无法从公开链接读取；公开仓库本身也未按该名称提供可抓取数据。
-
-为满足“把项目板内容改成插件文件并开源”的目标，本仓库按插件现状整理出等价的公开说明结构：
-
-| 看板常见栏目 | 本仓库对应文件 | 内容 |
-| --- | --- | --- |
-| 项目介绍 | `README.md` | 插件做什么、为什么这样设计 |
-| 任务清单 | `CHANGELOG.md` | 已完成事项与版本记录 |
-| 安装说明 | `docs/INSTALL.md` | 本地安装与 GitHub 发布命令 |
-| 使用说明 | `docs/USAGE.md` | 两个工具的参数与示例 |
-| 源码说明 | `docs/SOURCE.md` | 上游 4 个源码文件的模块关系 |
-| 后续计划 | 本文件下方 | 可继续扩展的方向 |
+本插件当前已提供 Skill 驱动的 APK 签名校验工作流：`info → analyze → patch → verify` 五个工具，随 bundle 内置 `apk-signature-killer` Skill 与 ApkSignatureKillerEx 关键源码。
 
 ## 后续计划
 
-- [ ] 将 GitHub 项目板原文（若恢复公开）逐卡片合并进本文件。
 - [ ] 增加更多上游源码文件（如 `xhook.c`、`CMakeLists.txt`）的可查询入口。
-- [ ] 补充一个一键安装脚本或 DSH 插件市场提交流程。
-- [ ] 增加中文/英文示例截图，便于详情页展示。
+- [ ] 为 `restore-embedded` 策略补充更多真实样本的自测用例。
+- [ ] 增加中英文示例截图，便于详情页展示。
+- [ ] 补充运行时验证指引（安装到设备后触发真实校验路径的步骤）。
 
-如果你有项目板截屏或卡片文本，直接贴过来即可合并进此文件，再更新 README 的说明。
+如需扩展，直接修改 `skills/apk-signature-killer/SKILL.md` 与 `index.js`，并补跑 `tests/workflow.test.mjs`。
