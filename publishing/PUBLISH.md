@@ -1,0 +1,147 @@
+# 发布到 GitHub 与 DSH 插件广场
+
+本目录是发布材料，不属于插件运行时代码。插件本体已安装验证通过，下面是把它公开并让它在 DSH 插件广场可见的完整步骤。
+
+## 现状与前提
+
+| 项目 | 状态 |
+| --- | --- |
+| 插件 bundle | 已完成，工具 `apk_signature_killer_info` / `apk_signature_killer_source` 已注册 |
+| 本地 git 仓库 | `D:\YANG\Desktop\APK\RainbowKing\dsh-apk-signature-killer`，分支 main，工作区干净 |
+| GitHub 凭据 | 本机当前没有 `gh`、`GITHUB_TOKEN`，git credential 为空，无法直接 push |
+| npm 登录 | 当前 `npm whoami` 返回 ENEEDAUTH，无法直接 publish |
+
+需要你提供以下任一种凭据才能完成远端动作：
+
+- `gh auth login`（推荐，交互式登录 GitHub CLI），或
+- 一个具有 `repo` 权限的 GitHub Personal Access Token，写入环境变量 `GITHUB_TOKEN`。
+
+拿到凭据后，本文件里的命令可直接复制执行。
+
+## 步骤 1：创建并推送公开仓库
+
+```bash
+cd /d/YANG/Desktop/APK/RainbowKing/dsh-apk-signature-killer
+git remote add origin https://github.com/yangmeituqi2004/dsh-apk-signature-killer.git
+git branch -M main
+git push -u origin main
+```
+
+若仓库还不存在，用 GitHub CLI 一次性创建并推送：
+
+```bash
+gh auth login
+gh repo create dsh-apk-signature-killer --public --source=. --remote=origin --push
+```
+
+推送后到仓库页面 **Settings → General → Topics** 添加 topic：`dsh-plugin`。这是官方目录的硬性要求。
+
+仓库必须**创建满 1 天**才能提交收录 PR；刚建好先放着，第二天再提交第 3 步的 PR。
+
+## 步骤 2：确认图标 URL 可用
+
+投稿条目用的图标是仓库内位图，推送后应能访问：
+
+```text
+https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/assets/icon-180.png
+```
+
+图标由 `publishing/tools/make_icon.py` 生成，已经是 180x180 PNG。如果浏览器打开 404，说明分支不是 main 或文件未推送。
+
+## 步骤 3：向官方插件目录投稿（让所有人都能在广场搜到）
+
+官方目录：`https://github.com/awesome-dsh-plugin/awesome-dsh-plugin`
+
+投稿只新增一个文件，不要改 README（README 是生成的）：
+
+```bash
+# 先 fork 到自己账号并 clone
+git clone https://github.com/<你的账号>/awesome-dsh-plugin.git
+cd awesome-dsh-plugin
+cp /d/YANG/Desktop/APK/RainbowKing/dsh-apk-signature-killer/publishing/awesome-dsh-plugin/yangmeituqi2004__dsh-apk-signature-killer.yml data/plugins/
+git checkout -b add-dsh-apk-signature-killer
+git add data/plugins/yangmeituqi2004__dsh-apk-signature-killer.yml
+git commit -m "feat(plugins): add yangmeituqi2004/dsh-apk-signature-killer"
+git push -u origin add-dsh-apk-signature-killer
+```
+
+然后在 GitHub 上开 Pull Request 到上游 `main`。条目内容：
+
+```yaml
+url: https://github.com/yangmeituqi2004/dsh-apk-signature-killer
+name: yangmeituqi2004/dsh-apk-signature-killer
+category: security
+description:
+  en: 'DSH plugin that bundles ApkSignatureKillerEx reference sources and exposes two read-only tools explaining Android signature-verification bypass and syscall-based countermeasures.'
+  zh: 'DSH 插件，内嵌 ApkSignatureKillerEx 参考源码，提供两个只读工具说明 Android 签名校验绕过与直调 syscall 的对抗方式。'
+icon: https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/assets/icon-180.png
+```
+
+本地预检（可选，跑的就是 CI 校验）：
+
+```bash
+npm ci && node scripts/generate-readme.mjs
+```
+
+CI 通过只是前置条件，维护者还会人工读仓库，确认代码与描述一致。描述里提到的工具名都真实存在于 `index.js`。
+
+## 步骤 4（可选）：自建索引，先让自己的 DSH 找到它
+
+不想等官方审阅时，用 `publishing/market-index/index.json`。先把里面的 commit 占位改成推送后的真实 SHA：
+
+```bash
+cd /d/YANG/Desktop/APK/RainbowKing/dsh-apk-signature-killer
+git rev-parse HEAD
+```
+
+把输出替换 `publishing/market-index/index.json` 里的
+`"commit": "0000000000000000000000000000000000000000"`。
+
+然后把 `index.json` 放到一个可公开访问的地址，例如推送后直接用：
+
+```text
+https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/publishing/market-index/index.json
+```
+
+在 DSH 插件广场里“添加索引源/自定义索引”填入该 URL，即可搜索并安装 `dsh-apk-signature-killer`。这种方式不需要官方目录审阅，但只有添加了这个索引的用户能看到。
+
+索引校验可用 DSH 自带的解析器：
+
+```js
+import { parseMarketIndex } from '@deepseek-ai/dsh-plugin-market-index'
+const url = 'https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/publishing/market-index/index.json'
+const index = parseMarketIndex(JSON.parse(jsonText), url)
+```
+
+## 步骤 5（可选，改善安装体验）：npm 或 Release tarball
+
+官方目录推荐二选一，避免用户安装时走源码构建授权：
+
+- npm：先确认包名未被占用，把 `package.json` 的 `private` 改为 `false`（或删除），再 `npm publish --access public`。当前未登录 npm。
+- Release tarball：`npm pack` 生成 `.tgz`，在 GitHub Release 上传，然后在 yml 里加：
+  ```yaml
+  tarball: https://github.com/yangmeituqi2004/dsh-apk-signature-killer/releases/download/v1.0.0/dsh-apk-signature-killer-1.0.0.tgz
+  ```
+
+两者都不做，插件仍然可以通过 Git 源码方式安装。
+
+## 验证
+
+官方索引发布后（CDN 有缓存，合并后可能要等几分钟）：
+
+```text
+https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json?q=dsh-apk-signature-killer
+```
+
+插件广场里搜索 `dsh-apk-signature-killer`，详情应显示图标、描述与安装按钮。
+
+## 故障排查
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| push 要求用户名 | 无凭据 | `gh auth login` 或配置 token |
+| CI 报 filename slug 不匹配 | 文件名与 url 推导不一致 | 保持 `yangmeituqi2004__dsh-apk-signature-killer.yml` |
+| CI 报 icon 类型错误 | 用了 SVG | 用仓库里的 `assets/icon-180.png` |
+| CI 报仓库不足 1 天 | 刚创建 | 等满 24 小时再提交 PR |
+| 广场搜不到 | CDN 缓存 / 索引未更新 | 等几分钟；自建索引路径可立即生效 |
+| 工具在会话里看不到 | 插件安装后需新会话 | 重开会话或重连 DSH |

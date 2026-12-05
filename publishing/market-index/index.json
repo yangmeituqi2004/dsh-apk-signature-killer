@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "title": {
+    "en": "dsh-apk-signature-killer index",
+    "zh": "dsh-apk-signature-killer 索引"
+  },
+  "description": {
+    "en": "Self-hosted DSH plugin market index for dsh-apk-signature-killer.",
+    "zh": "dsh-apk-signature-killer 自建 DSH 插件市场索引。"
+  },
+  "metadata": {
+    "categories": {
+      "security": {
+        "title": {
+          "en": "Security",
+          "zh": "安全"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-apk-signature-killer",
+      "title": {
+        "en": "APK Signature Killer for DSH",
+        "zh": "DSH 版 APK 签名校验研究插件"
+      },
+      "description": {
+        "en": "Bundles ApkSignatureKillerEx reference sources and exposes two offline tools that explain Android signature-verification bypass and its syscall-based countermeasure.",
+        "zh": "内嵌 ApkSignatureKillerEx 参考源码，提供两个离线工具，说明 Android 签名校验绕过及其直调 syscall 的对抗方式。"
+      },
+      "icon": "https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/assets/icon-180.png",
+      "author": "yangmeituqi2004",
+      "homepage": "https://github.com/yangmeituqi2004/dsh-apk-signature-killer",
+      "repository": {
+        "url": "https://github.com/yangmeituqi2004/dsh-apk-signature-killer"
+      },
+      "metadata": {
+        "category": "security",
+        "keywords": ["android", "signature", "xhook", "reverse-engineering", "dsh-plugin"],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796600000,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/yangmeituqi2004/dsh-apk-signature-killer.git",
+            "commit": "0000000000000000000000000000000000000000"
+          },
+          "engines": {}
+        }
+      ]
+    }
+  ]
+}
