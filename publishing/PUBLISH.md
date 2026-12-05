@@ -8,8 +8,8 @@
 | --- | --- |
 | 插件 bundle | 已完成，工具 `apk_signature_killer_info` / `apk_signature_killer_source` 已注册 |
 | 本地 git 仓库 | `D:\YANG\Desktop\APK\RainbowKing\dsh-apk-signature-killer`，分支 main，工作区干净 |
-| GitHub 凭据 | 本机当前没有 `gh`、`GITHUB_TOKEN`，git credential 为空，无法直接 push |
-| npm 登录 | 当前 `npm whoami` 返回 ENEEDAUTH，无法直接 publish |
+| GitHub 凭据 | 本机当前没有 `gh`、`GITHUB_TOKEN`，git credential 为空，直接 push 会被要求输入用户名与密码 |
+| npm 登录 | 当前 `npm whoami` 返回 ENEEDAUTH，publish 前需先执行 `npm login` |
 
 需要你提供以下任一种凭据才能完成远端动作：
 
@@ -87,15 +87,9 @@ CI 通过只是前置条件，维护者还会人工读仓库，确认代码与�
 
 ## 步骤 4（可选）：自建索引，先让自己的 DSH 找到它
 
-不想等官方审阅时，用 `publishing/market-index/index.json`。先把里面的 commit 占位改成推送后的真实 SHA：
+不想等官方审阅时，用 `publishing/market-index/index.json`。里面的 `commit` 已固定为插件本体的稳定提交 `684df7ab4282e3cbad66048f86e1aae243cc4563`——这个提交包含完整可安装的插件（bundle 清单、入口、图标、详情文档），且不含索引自身，所以以后再改索引也不会让安装目标漂移。该提交必须已经推送到远端，安装才能成功。
 
-```bash
-cd /d/YANG/Desktop/APK/RainbowKing/dsh-apk-signature-killer
-git rev-parse HEAD
-```
-
-把输出替换 `publishing/market-index/index.json` 里的
-`"commit": "0000000000000000000000000000000000000000"`。
+若要改成其他版本，先在仓库里 `git rev-parse HEAD` 拿到 SHA，替换 `publishing/market-index/index.json` 里的 `commit` 字段，重新提交并推送即可。注意索引文件本身在仓库里，指向 HEAD 会造成"索引指向的提交还包含正在改的索引"的自引用，因此建议始终指向一个已经推送、内容稳定的历史提交。
 
 然后把 `index.json` 放到一个可公开访问的地址，例如推送后直接用：
 
