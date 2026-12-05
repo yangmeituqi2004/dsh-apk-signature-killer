@@ -78,3 +78,7 @@ curl -X POST https://api.github.com/user/repos \
 - README 会作为仓库首页说明。
 - `docs/DETAIL.md` / `docs/DETAIL.zh.md` 是 DSH 插件市场/详情页展示内容。
 - `LICENSE` 与第三方声明需保留，便于他人合法复现研究内容。
+
+### 上架插件广场
+
+`publishing/PUBLISH.md` 是从公开仓库到 DSH 插件广场的完整手册，含官方目录投稿条目、自建索引与图标生成脚本。官方目录要求仓库创建满 1 天并带 `dsh-plugin` topic；自建索引 `publishing/market-index/index.json` 可直接添加到 DSH 索引源，立即搜索安装。

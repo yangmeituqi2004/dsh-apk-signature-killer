@@ -103,3 +103,14 @@ git push -u origin main
 ```
 
 详细命令与 API 方式见 [docs/INSTALL.md](docs/INSTALL.md) 的“发布”一节。
+
+### 上架 DSH 插件广场
+
+仓库内 `publishing/` 已备齐上架材料：
+
+- [publishing/PUBLISH.md](publishing/PUBLISH.md)：从推送仓库到官方目录投稿、自建索引的完整手册。
+- [publishing/awesome-dsh-plugin/yangmeituqi2004__dsh-apk-signature-killer.yml](publishing/awesome-dsh-plugin/yangmeituqi2004__dsh-apk-signature-killer.yml)：官方目录投稿条目。
+- [publishing/market-index/index.json](publishing/market-index/index.json)：自建索引，添加给 DSH 即可立刻搜索安装，无需等待官方审阅。
+- `assets/icon-180.png`：投稿用位图图标。
+
+推送仓库后，把投稿 yml 复制到 awesome-dsh-plugin 的 `data/plugins/` 开 PR；或先把自建索引 URL 加进 DSH 的索引源立即使用。
