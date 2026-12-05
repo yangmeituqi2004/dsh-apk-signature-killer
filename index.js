@@ -1,4 +1,18 @@
-export const inject = ['tools']
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { dirname, join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import {
+  collectEntries,
+  findPackageName,
+  readZip,
+  sha256,
+  signatureEntries,
+  checkCandidates,
+  writeZipLike,
+} from './apk-utils.mjs'
+
+export const name = 'apk-signature-killer'
+export const inject = ['tools', 'skills']
 
 // Minimal tool-definition builder. The DSH tool registry accepts a plain
 // ToolDefinition-shaped object; building it locally keeps this bundle dependency-free.
@@ -391,14 +405,61 @@ const SOURCE_FILES = Object.keys(SOURCES)
 
 const renderText = (_args, value) => [{ type: 'text', text: value }]
 
+const SKILL_NAME = 'apk-signature-killer'
+const SKILL_DIRECTORY = join(fileURLToPath(new URL('./skills/', import.meta.url)), SKILL_NAME)
+
+function parseSkill(raw, path) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(raw)
+  if (!match) throw new Error(`${path}: no YAML frontmatter`)
+  const description = /^description:\s*(.+)$/m.exec(match[1])?.[1]
+  if (!description) throw new Error(`${path}: no description`)
+  return { description: description.trim(), content: raw.slice(match[0].length).trim() }
+}
+
+async function readSkill(signal) {
+  const path = join(SKILL_DIRECTORY, 'SKILL.md')
+  const raw = await readFile(path, { encoding: 'utf8', signal })
+  return parseSkill(raw, path)
+}
+
+function resolveOutputPath(apkPath, outputPath) {
+  if (outputPath) return outputPath
+  return /\.apk$/i.test(apkPath) ? apkPath.replace(/\.apk$/i, '.nosig.apk') : `${apkPath}.nosig.apk`
+}
+
 export function apply(ctx, _config) {
+  ctx.skills.registerProvider(control => ({
+    name: 'dsh-apk-signature-killer',
+    async list(options) {
+      const skill = await readSkill(options?.signal)
+      const candidate = {
+        name: SKILL_NAME,
+        description: skill.description,
+        invocation: { modelInvocable: true, userInvocable: true },
+        provider: 'dsh-apk-signature-killer',
+        source: 'bundled',
+        rank: 600,
+        resourceBase: { kind: 'directory', path: SKILL_DIRECTORY.split(sep).join('/') },
+        locator: join(SKILL_DIRECTORY, 'SKILL.md'),
+      }
+      return [candidate]
+    },
+    async get(candidate, options) {
+      const skill = await readSkill(options?.signal)
+      const { rank: _rank, locator: _locator, ...summary } = candidate
+      return { ...summary, content: skill.content }
+    },
+  }))
+
   ctx.tools.register(defineTool({
     name: 'apk_signature_killer_info',
-    description: '返回 ApkSignatureKillerEx 项目概览与签名校验绕过/对抗机制摘要。',
-    parameters: {},
+    description: '返回 ApkSignatureKillerEx 概览；给出 apkPath 时把它编排为 analyze → patch → verify 工作流。',
+    parameters: {
+      apkPath: { type: 'string', description: '待分析 APK 的绝对路径（可选）' },
+    },
     output: { schema: { type: 'string' }, render: renderText },
-    async execute() {
-      return [
+    async execute(args) {
+      const lines = [
         `项目: ${PROJECT.name} (${PROJECT.url})`,
         `commit: ${PROJECT.commit}`,
         `说明: ${PROJECT.description}`,
@@ -410,7 +471,116 @@ export function apply(ctx, _config) {
         '对抗方式：',
         '使用直接 syscall（内联汇编 svc #0 调 __NR_openat）打开真实 APK 并读取 META-INF 证书，绕过 PLT 层 xhook；即 MainActivity.signatureFromSVC()。',
         '',
+        '工作流（必须按顺序执行，不要只返回原理）：',
+        '1) apk_signature_killer_analyze(apkPath) 识别包名、内嵌 origin.apk、签名文件与校验候选点。',
+        "2) apk_signature_killer_patch(apkPath, outputPath, strategy='restore-embedded' | 'strip-signature') 生成补丁 APK。",
+        '3) apk_signature_killer_verify(outputPath) 验证输出；最后报告输出路径、SHA-256 与静态验证边界。',
+        '',
         `已内置源码文件: ${SOURCE_FILES.join(', ')}`,
+      ]
+      if (args?.apkPath) {
+        try {
+          const entries = collectEntries(readZip(args.apkPath))
+          lines.push(`目标 APK: ${args.apkPath}`)
+          lines.push(`包名: ${findPackageName(entries)}`)
+        } catch (error) {
+          lines.push(`目标 APK 读取失败: ${String(error)}`)
+        }
+      }
+      return lines.join('\n')
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'apk_signature_killer_analyze',
+    description: '读取 APK（ZIP）结构，识别包名、内嵌原始 APK、META-INF 签名材料与签名校验候选点。',
+    parameters: {
+      apkPath: { type: 'string', description: '待分析 APK 的绝对路径', required: true },
+    },
+    output: { schema: { type: 'string' }, render: renderText },
+    async execute(args) {
+      const zip = readZip(args.apkPath)
+      const entries = collectEntries(zip)
+      const embedded = entries.find(entry => /(^|\/)assets\/SignatureKiller\/origin\.apk$/i.test(entry.name))
+      const signatures = signatureEntries(entries)
+      const candidates = checkCandidates(entries)
+      return [
+        `[OK] APK: ${args.apkPath}`,
+        `SHA-256: ${sha256(args.apkPath)}`,
+        `条目数: ${entries.length}`,
+        `包名: ${findPackageName(entries)}`,
+        `内嵌原始 APK: ${embedded ? `${embedded.name} (${embedded.data.length} bytes)` : '无'}`,
+        `签名文件: ${signatures.length ? signatures.join(', ') : '无'}`,
+        `signature-check candidates: ${candidates.length ? candidates.join(', ') : '无'}`,
+        `推荐策略: ${embedded ? 'restore-embedded' : 'strip-signature'}`,
+      ].join('\n')
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'apk_signature_killer_patch',
+    description: '生成补丁 APK：restore-embedded 还原内嵌原始 APK；strip-signature 移除签名材料（会改变包身份）。',
+    parameters: {
+      apkPath: { type: 'string', description: '输入 APK 的绝对路径', required: true },
+      outputPath: { type: 'string', description: '输出 APK 路径（可选）' },
+      strategy: {
+        type: 'string',
+        enum: ['restore-embedded', 'strip-signature'],
+        description: '补丁策略',
+        required: true,
+      },
+    },
+    output: { schema: { type: 'string' }, render: renderText },
+    async execute(args) {
+      const strategy = args.strategy || 'restore-embedded'
+      const outputPath = resolveOutputPath(args.apkPath, args.outputPath)
+      await mkdir(dirname(outputPath), { recursive: true })
+      const entries = collectEntries(readZip(args.apkPath))
+      if (strategy === 'restore-embedded') {
+        const embedded = entries.find(entry => /(^|\/)assets\/SignatureKiller\/origin\.apk$/i.test(entry.name))
+        if (!embedded) throw new Error(`${args.apkPath}: no embedded assets/SignatureKiller/origin.apk`)
+        await writeFile(outputPath, embedded.data)
+        return [
+          '[OK] restore-embedded',
+          `输入: ${args.apkPath}`,
+          `输出: ${outputPath}`,
+          `SHA-256: ${sha256(outputPath)}`,
+          '说明: 输出为内嵌原始 APK；下一步调用 apk_signature_killer_verify。',
+        ].join('\n')
+      }
+      if (strategy !== 'strip-signature') throw new Error(`unknown strategy: ${strategy}`)
+      const removed = signatureEntries(entries)
+      const kept = entries.filter(entry => !/^META-INF\/.+\.(RSA|DSA|EC|SF)$/i.test(entry.name))
+      writeZipLike(outputPath, kept)
+      return [
+        '[OK] strip-signature',
+        `输入: ${args.apkPath}`,
+        `输出: ${outputPath}`,
+        `移除: ${removed.length ? removed.join(', ') : '无'}`,
+        `SHA-256: ${sha256(outputPath)}`,
+        '注意: 移除签名材料会改变 APK 包身份；下一步调用 apk_signature_killer_verify。',
+      ].join('\n')
+    },
+  }))
+
+  ctx.tools.register(defineTool({
+    name: 'apk_signature_killer_verify',
+    description: '静态验证补丁 APK：检查 ZIP 完整性、包名、签名材料状态与 SHA-256。',
+    parameters: {
+      apkPath: { type: 'string', description: '待验证 APK 的绝对路径', required: true },
+    },
+    output: { schema: { type: 'string' }, render: renderText },
+    async execute(args) {
+      const entries = collectEntries(readZip(args.apkPath))
+      const signatures = signatureEntries(entries)
+      return [
+        '[OK] APK 结构可解析',
+        `路径: ${args.apkPath}`,
+        `SHA-256: ${sha256(args.apkPath)}`,
+        `条目数: ${entries.length}`,
+        `包名: ${findPackageName(entries)}`,
+        `签名材料: ${signatures.length ? signatures.join(', ') : '无'}`,
+        '边界: 静态验证不证明设备运行时校验已被绕过；仍需安装并触发实际校验路径。',
       ].join('\n')
     },
   }))

@@ -1,9 +1,9 @@
 {
   "name": "dsh-apk-signature-killer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "DSH plugin that bundles the ApkSignatureKillerEx reference sources and exposes signature-verification research tools.",
+  "description": "DSH plugin that bundles the ApkSignatureKillerEx reference sources and exposes a skill-driven APK signature-check workflow.",
   "dependencies": {},
   "exports": {
     ".": "./index.js",
@@ -12,6 +12,9 @@
   },
   "files": [
     "index.js",
+    "apk-utils.mjs",
+    "skills/apk-signature-killer/SKILL.md",
+    "skills/apk-signature-killer/references/apk-signature-checks.md",
     "cordis.patch.yml",
     "package.json",
     "icon.svg",

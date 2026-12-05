@@ -2,6 +2,6 @@ url: https://github.com/yangmeituqi2004/dsh-apk-signature-killer
 name: yangmeituqi2004/dsh-apk-signature-killer
 category: security
 description:
-  en: 'DSH plugin that bundles ApkSignatureKillerEx reference sources and exposes two read-only tools explaining Android signature-verification bypass and syscall-based countermeasures.'
-  zh: 'DSH 插件，内嵌 ApkSignatureKillerEx 参考源码，提供两个只读工具说明 Android 签名校验绕过与直调 syscall 的对抗方式。'
+  en: 'Skill-driven DSH plugin that analyzes, patches and verifies Android APK signature checks, with bundled ApkSignatureKillerEx reference sources.'
+  zh: 'Skill 驱动的 DSH 插件，分析、打补丁并验证 Android APK 签名校验，内嵌 ApkSignatureKillerEx 参考源码。'
 icon: https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/assets/icon-180.png

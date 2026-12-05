@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+- 新增 `apk-signature-killer` Skill：提到 `apk_signature_killer_info` 或请求处理 APK 签名校验时自动进入上下文，强制 `info → analyze → patch → verify` 工作流，`info` 仅作路由入口而非最终答案。
+- 新增 3 个操作工具：
+  - `apk_signature_killer_analyze`：识别包名、内嵌 `origin.apk`、签名文件、signature-check 候选点与推荐策略。
+  - `apk_signature_killer_patch`：支持 `restore-embedded`（还原内嵌原始 APK）与 `strip-signature`（去除签名材料）两种策略。
+  - `apk_signature_killer_verify`：静态验证 ZIP 结构、包名、签名材料状态与 SHA-256。
+- `apk_signature_killer_info` 增加可选 `apkPath` 参数与强制工作流说明；5 个工具全部注册并验证。
+- 新增零依赖 `apk-utils.mjs`：最小 ZIP 读写（store/deflate）、CRC32、SHA-256、签名材料与包名识别，解决真实 APK 的 deflate(method 8) 条目。
+- 新增 `tests/workflow.test.mjs`（3 项 TDD 单测）与 `tests/acceptance.mjs`（真实 APK 端到端验收）；对 `analysis/base.apk` 完成 info→analyze→patch→verify 全流程并通过。
+- 更新 README、docs/USAGE.md、market index 与官方目录投稿描述，反映 Skill 工作流与 5 工具。
+
 ## 1.0.0
 
 - 首个公开版本。

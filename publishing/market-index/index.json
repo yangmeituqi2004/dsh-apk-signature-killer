@@ -28,8 +28,8 @@
         "zh": "DSH 版 APK 签名校验研究插件"
       },
       "description": {
-        "en": "Bundles ApkSignatureKillerEx reference sources and exposes two offline tools that explain Android signature-verification bypass and its syscall-based countermeasure.",
-        "zh": "内嵌 ApkSignatureKillerEx 参考源码，提供两个离线工具，说明 Android 签名校验绕过及其直调 syscall 的对抗方式。"
+        "en": "Skill-driven APK signature-check workflow: analyze, patch and verify APKs, with bundled ApkSignatureKillerEx reference sources.",
+        "zh": "Skill 驱动的 APK 签名校验工作流：分析、打补丁并验证 APK，内嵌 ApkSignatureKillerEx 参考源码。"
       },
       "icon": "https://raw.githubusercontent.com/yangmeituqi2004/dsh-apk-signature-killer/main/assets/icon-180.png",
       "author": "yangmeituqi2004",

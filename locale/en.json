@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "APK Signature Killer",
-    "description": "Bundles the ApkSignatureKillerEx sources and exposes signature-check bypass research tools.",
+    "description": "Skill-driven APK signature-check workflow: analyze, patch and verify APKs, with bundled ApkSignatureKillerEx sources.",
     "detail": "docs/DETAIL.md"
   }
 }

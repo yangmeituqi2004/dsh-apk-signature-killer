@@ -27,18 +27,25 @@
    - `warnings: []`
    - 插件已启用
 
-4. 验证工具：
+4. 验证 Skill 与工具：
 
    ```text
-   apk_signature_killer_info
-   apk_signature_killer_source  file=  （留空返回清单）
+   Skill 目录应出现：apk-signature-killer
+   工具应出现：
+     apk_signature_killer_info
+     apk_signature_killer_analyze
+     apk_signature_killer_patch
+     apk_signature_killer_verify
+     apk_signature_killer_source
    ```
+
+   对 Agent 说“用 `apk_signature_killer_info` 解决 `<apk>` 的签名校验问题”，Skill 应自动加载并触发 `analyze → patch → verify` 流程。
 
 如果需要重新安装，先 `remove_bundle` 卸载旧包，再 `install_bundle` 安装新目录；重复安装同一路径可能报 already-installed。
 
 ## 离线使用
 
-插件内嵌全部源码文本与说明，运行时不访问网络、不写文件；安装后会话即可直接调用两个工具。
+插件内嵌全部源码文本、Skill 与工具逻辑；工具运行时只读写用户显式给定的 APK 路径，不访问网络。安装后会话即可调用 5 个工具。
 
 ## 发布到 GitHub
 
