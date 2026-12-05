@@ -1,0 +1,4 @@
+- insert:
+    - id: apk-signature-killer
+      name: 'dsh-apk-signature-killer'
+      config: {}

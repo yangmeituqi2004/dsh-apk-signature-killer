@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "APK Signature Killer",
+    "description": "Bundles the ApkSignatureKillerEx sources and exposes signature-check bypass research tools.",
+    "detail": "docs/DETAIL.md"
+  }
+}

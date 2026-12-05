@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "APK 签名校验研究",
+    "description": "内置 ApkSignatureKillerEx 源码，提供签名校验绕过与对抗研究工具。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

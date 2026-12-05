@@ -1,0 +1,38 @@
+{
+  "name": "dsh-apk-signature-killer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH plugin that bundles the ApkSignatureKillerEx reference sources and exposes signature-verification research tools.",
+  "dependencies": {},
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "package.json",
+    "icon.svg",
+    "locale/en.json",
+    "locale/zh.json",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/preview.svg",
+    "docs/SOURCE.md",
+    "docs/INSTALL.md",
+    "docs/USAGE.md",
+    "docs/ROADMAP.md",
+    "sources/README.MD",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
